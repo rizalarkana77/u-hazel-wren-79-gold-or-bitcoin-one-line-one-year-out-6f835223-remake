@@ -1,21 +1,23 @@
-// Gold or Bitcoin: One Line, One Year Out — make.fun remake entry.
-// Writes one line of plain text to entry.txt in the output directory.
+// Remake entry for "Gold or Bitcoin: One Line, One Year Out" on make.fun.
+// The program emits a single line of plain text as entry.txt.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const ENTRY =
+const LINE =
   "Gold: no yield is the cost, but 1,000t a year of central-bank buying is a bid that never gets margin-called; Bitcoin's bid does.";
 
-// Gate: UTF-8 text of 1 to 140 characters, not only white space.
-const len = [...ENTRY].length;
-if (len < 1 || len > 140 || !ENTRY.trim()) {
-  throw new Error(`entry length ${len} out of range`);
+// The gate accepts UTF-8 text between 1 and 140 characters that is not
+// made only of white space, so refuse anything outside that band here.
+const count = [...LINE].length;
+if (count < 1 || count > 140 || LINE.trim().length === 0) {
+  throw new Error(`line of ${count} code points fails the gate`);
 }
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), ENTRY, "utf8");
+const target = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+mkdirSync(target, { recursive: true });
+const file = join(target, "entry.txt");
+writeFileSync(file, LINE, "utf8");
 
-// Deterministic by construction: the same constant is written on every run.
-console.log(`wrote ${len} code points to ${join(outDir, "entry.txt")}`);
-console.log(ENTRY);
+// A fixed constant means both graded runs produce the same bytes.
+console.log(`wrote ${count} code points to ${file}`);
+console.log(LINE);
